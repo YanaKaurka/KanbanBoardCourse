@@ -31,7 +31,7 @@ namespace KanbanBoardCourse
             _db.Database.EnsureCreated();
 
             // заполнение БД данными
-            
+
             var admin = new User
             {
                 UserName = "admin",
@@ -40,7 +40,7 @@ namespace KanbanBoardCourse
                 IsActive = true
             };
 
-            
+
             var employee = new User
             {
                 UserName = "user",
@@ -58,7 +58,7 @@ namespace KanbanBoardCourse
         private void LoadBoards()
         {
             BoardsPanel.Children.Clear();
-            _selectedBoardId = null; 
+            _selectedBoardId = null;
 
             var boards = _db.Boards.ToList();
 
@@ -69,21 +69,21 @@ namespace KanbanBoardCourse
                 {
                     Width = 200,
                     Height = 200,
-                    Background = new SolidColorBrush(Color.FromRgb(160, 160, 160)), 
+                    Background = new SolidColorBrush(Color.FromRgb(160, 160, 160)),
                     Margin = new Thickness(10),
                     CornerRadius = new CornerRadius(5),
                     Cursor = Cursors.Hand,
-                    BorderBrush = Brushes.Transparent, 
+                    BorderBrush = Brushes.Transparent,
                     BorderThickness = new Thickness(3)
                 };
 
                 // Сохраняем ID доски в свойство 
                 card.Tag = board.Id;
 
-               
+
                 card.MouseLeftButtonDown += Card_MouseLeftButtonDown;
 
-               
+
                 StackPanel stack = new StackPanel { Margin = new Thickness(15) };
 
                 TextBlock title = new TextBlock
@@ -144,43 +144,31 @@ namespace KanbanBoardCourse
             {
                 LoadBoards();
             }
-            
+
         }
 
-        // кнопка удаления
         private void BtnDeleteBoard_Click(object sender, RoutedEventArgs e)
         {
-            // проверяем, выбрана ли доска
             if (_selectedBoardId == null)
             {
-                MessageBox.Show("Сначала выберите доску (кликните по ней левой кнопкой мыши).",
-                                "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Выберите доску для удаления (кликните по ней).");
                 return;
             }
 
-            // спрашиваем подтверждение перед удалением
-            var result = MessageBox.Show("Вы уверены, что хотите удалить эту доску?\nВсе колонки и задачи внутри неё будут безвозвратно удалены!",
-                                         "Подтверждение удаления",
-                                         MessageBoxButton.YesNo,
-                                         MessageBoxImage.Warning);
-
+            var result = MessageBox.Show("Удалить выбранную доску? Все задачи и колонки будут потеряны.", "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (result == MessageBoxResult.Yes)
             {
-                // Ищем доску в БД и удаляем
                 var board = _db.Boards.FirstOrDefault(b => b.Id == _selectedBoardId);
-
                 if (board != null)
                 {
-                    // удаление всего связанного с доской 
                     _db.Boards.Remove(board);
                     _db.SaveChanges();
                 }
-
-                //обновление главного экрана
-                _selectedBoardId = null;
-                LoadBoards();
-                MessageBox.Show("Доска удалена.");
+                _selectedBoardId = null; 
+                LoadBoards(); 
             }
         }
     }
+        
+
 }

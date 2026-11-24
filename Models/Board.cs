@@ -15,6 +15,7 @@ namespace KanbanBoardCourse.Models
 
         public int CreatorId { get; set; }
         public User? Creator { get; set; }
+        public bool IsArchived { get; set; } 
 
         public List<Column> Columns { get; set; } = new();
 

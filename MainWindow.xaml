@@ -36,6 +36,7 @@ Title="Канбан-доска" Height="600" Width="900"
                     <Button x:Name="BtnAddBoard" Content="Добавить" Width="100" Height="35" 
                             Margin="0,0,10,0" Background="#81C784" Foreground="Black" 
                             FontWeight="SemiBold" Click="BtnAddBoard_Click"/>
+                    
 
                     <Button x:Name="BtnDeleteBoard" Content="Удалить" Width="100" Height="35" 
                             Background="#E57373" Foreground="Black" 
