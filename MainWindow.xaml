@@ -33,6 +33,9 @@ Title="Канбан-доска" Height="600" Width="900"
                            VerticalAlignment="Center" Margin="0,0,20,0"/>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnOpenBoard" Content="Открыть" Width="100" Height="35" 
+            Margin="0,0,10,0" Background="#64B5F6" Foreground="Black" 
+            FontWeight="SemiBold" Click="BtnOpenBoard_Click"/>
                     <Button x:Name="BtnAddBoard" Content="Добавить" Width="100" Height="35" 
                             Margin="0,0,10,0" Background="#81C784" Foreground="Black" 
                             FontWeight="SemiBold" Click="BtnAddBoard_Click"/>

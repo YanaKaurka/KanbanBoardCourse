@@ -168,6 +168,24 @@ namespace KanbanBoardCourse
                 LoadBoards(); 
             }
         }
+
+        private void BtnOpenBoard_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedBoardId == null)
+            {
+                MessageBox.Show("Сначала выберите доску (кликните по ней левой кнопкой мыши).",
+                                "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            // Открываем окно доски, передавая туда ID выбранной доски
+            BoardWindow boardWindow = new BoardWindow(_selectedBoardId.Value);
+            boardWindow.Owner = this;
+            boardWindow.ShowDialog();
+
+            // После закрытия окна доски обновляем список на случай изменений
+            LoadBoards();
+        }
     }
         
 

@@ -1,0 +1,51 @@
+﻿<Window x:Class="KanbanBoardCourse.BoardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Доска" Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="#F0F0F0">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <!-- Верхняя панель -->
+            <RowDefinition Height="*"/>
+            <!-- Колонки -->
+        </Grid.RowDefinitions>
+
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="Gray" BorderThickness="0,0,0,1">
+            <Grid Margin="10,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="TxtBoardTitle" Grid.Column="0" Text="Название доски" 
+                           FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnAddTask" Content="+ Добавить задачу" Width="140" Height="35" 
+                            Margin="0,0,10,0" Background="#81C784" Foreground="Black" 
+                            FontWeight="SemiBold" Click="BtnAddTask_Click"/>
+
+                    <Button x:Name="BtnEditTask" Content="Редактировать" Width="120" Height="35" 
+                            Margin="0,0,10,0" Background="#64B5F6" Foreground="Black" 
+                            FontWeight="SemiBold" Click="BtnEditTask_Click"/>
+
+                    <Button x:Name="BtnDeleteTask" Content="Удалить" Width="100" Height="35" 
+                            Background="#E57373" Foreground="Black" 
+                            FontWeight="SemiBold" Click="BtnDeleteTask_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- КОЛОНКИ -->
+        <Grid Grid.Row="1" Margin="10">
+            <UniformGrid Columns="3" x:Name="ColumnsContainer">
+                <!-- Сюда код будет динамически добавлять колонки -->
+            </UniformGrid>
+        </Grid>
+    </Grid>
+</Window>
