@@ -10,12 +10,10 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using KanbanBoardCourse.Data;
 using KanbanBoardCourse.Models;
-using System.Windows.Controls; 
-using System.Windows.Media;
+using System.Linq; // Обязательно для .Any() и .FirstOrDefault()
 
 namespace KanbanBoardCourse
 {
-
     public partial class MainWindow : Window
     {
         private AppDbContext _db;
@@ -27,31 +25,65 @@ namespace KanbanBoardCourse
 
             _db = new AppDbContext();
 
-            //сздание БД
+            // Создание БД (если её нет)
             _db.Database.EnsureCreated();
 
-            // заполнение БД данными
+            // Заполнение БД данными (ТОЛЬКО если база пустая!)
+            InitializeData();
 
-            var admin = new User
-            {
-                UserName = "admin",
-                Password = "123",
-                Role = "Руководитель",
-                IsActive = true
-            };
-
-
-            var employee = new User
-            {
-                UserName = "user",
-                Password = "123",
-                Role = "Сотрудник",
-                IsActive = true
-            };
-
-            _db.Users.AddRange(admin, employee);
-            _db.SaveChanges();
             LoadBoards();
+        }
+
+        // НОВЫЙ МЕТОД: Заполнение базы при первом запуске
+        private void InitializeData()
+        {
+            // Проверяем, есть ли уже пользователи
+            if (!_db.Users.Any())
+            {
+                var admin = new User
+                {
+                    UserName = "admin",
+                    Password = "123",
+                    Role = "Руководитель",
+                    IsActive = true
+                };
+
+                var employee = new User
+                {
+                    UserName = "user",
+                    Password = "123",
+                    Role = "Сотрудник",
+                    IsActive = true
+                };
+
+                _db.Users.AddRange(admin, employee);
+                _db.SaveChanges();
+            }
+
+            // Проверяем, есть ли доски (если нет — создаем стартовую)
+            if (!_db.Boards.Any())
+            {
+                var admin = _db.Users.FirstOrDefault(u => u.Role == "Руководитель");
+                if (admin != null)
+                {
+                    var board = new Board
+                    {
+                        Title = "Моя первая доска",
+                        Description = "Стартовая доска для работы",
+                        CreatorId = admin.Id
+                    };
+                    _db.Boards.Add(board);
+                    _db.SaveChanges();
+
+                    // Создаем 3 колонки для этой доски
+                    var col1 = new Column { Title = "Надо начать", Position = 0, BoardId = board.Id };
+                    var col2 = new Column { Title = "В работе", Position = 1, BoardId = board.Id };
+                    var col3 = new Column { Title = "Готово", Position = 2, BoardId = board.Id };
+
+                    _db.Columns.AddRange(col1, col2, col3);
+                    _db.SaveChanges();
+                }
+            }
         }
 
         // загрузка досок
@@ -80,9 +112,7 @@ namespace KanbanBoardCourse
                 // Сохраняем ID доски в свойство 
                 card.Tag = board.Id;
 
-
                 card.MouseLeftButtonDown += Card_MouseLeftButtonDown;
-
 
                 StackPanel stack = new StackPanel { Margin = new Thickness(15) };
 
@@ -144,7 +174,6 @@ namespace KanbanBoardCourse
             {
                 LoadBoards();
             }
-
         }
 
         private void BtnDeleteBoard_Click(object sender, RoutedEventArgs e)
@@ -164,8 +193,8 @@ namespace KanbanBoardCourse
                     _db.Boards.Remove(board);
                     _db.SaveChanges();
                 }
-                _selectedBoardId = null; 
-                LoadBoards(); 
+                _selectedBoardId = null;
+                LoadBoards();
             }
         }
 
@@ -187,6 +216,4 @@ namespace KanbanBoardCourse
             LoadBoards();
         }
     }
-        
-
 }
