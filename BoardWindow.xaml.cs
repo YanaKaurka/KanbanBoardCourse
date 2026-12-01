@@ -7,6 +7,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using KanbanBoardCourse.Strategies;
 using System.Windows.Media;
 
 namespace KanbanBoardCourse
@@ -17,15 +18,21 @@ namespace KanbanBoardCourse
         private int _boardId;
         private int? _selectedTaskId = null;
 
-        // --- ПЕРЕМЕННЫЕ ДЛЯ DRAG-AND-DROP ---
+        // НОВОЕ:
+        private User _currentUser;
+        private ITaskViewStrategy _viewStrategy;
+
         private Point _startPoint;
         private Task _draggedTask;
 
-        public BoardWindow(int boardId)
+        // Конструктор теперь принимает стратегию
+        public BoardWindow(int boardId, User currentUser, ITaskViewStrategy viewStrategy)
         {
             InitializeComponent();
             _db = new AppDbContext();
             _boardId = boardId;
+            _currentUser = currentUser;
+            _viewStrategy = viewStrategy;
 
             LoadBoardData();
         }
@@ -102,9 +109,12 @@ namespace KanbanBoardCourse
 
             StackPanel tasksStack = new StackPanel();
 
-            var tasks = _db.Tasks.Where(t => t.ColumnId == column.Id)
-                                 .OrderBy(t => t.Position)
-                                 .ToList();
+            var allTasksInColumn = _db.Tasks.Where(t => t.ColumnId == column.Id)
+                                            .OrderBy(t => t.Position)
+                                            .ToList();
+
+            // ПРИМЕНЯЕМ СТРАТЕГИЮ!
+            var tasks = _viewStrategy.GetVisibleTasks(allTasksInColumn, _currentUser.Id);
 
             if (tasks.Count == 0)
             {

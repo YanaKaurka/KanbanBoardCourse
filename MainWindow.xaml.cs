@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Linq; // Обязательно для .Any() и .FirstOrDefault()
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -10,7 +11,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using KanbanBoardCourse.Data;
 using KanbanBoardCourse.Models;
-using System.Linq; // Обязательно для .Any() и .FirstOrDefault()
+using KanbanBoardCourse.Strategies;
 
 namespace KanbanBoardCourse
 {
@@ -19,17 +20,25 @@ namespace KanbanBoardCourse
         private AppDbContext _db;
         private int? _selectedBoardId = null;
 
-        public MainWindow()
+        // НОВОЕ: Текущий пользователь и стратегия
+        public User CurrentUser { get; private set; }
+        public ITaskViewStrategy ViewStrategy { get; private set; }
+
+        // Конструктор теперь принимает пользователя
+        public MainWindow(User user)
         {
             InitializeComponent();
-
+            CurrentUser = user;
             _db = new AppDbContext();
 
-            // Создание БД (если её нет)
             _db.Database.EnsureCreated();
-
-            // Заполнение БД данными (ТОЛЬКО если база пустая!)
             InitializeData();
+
+            // ВЫБИРАЕМ СТРАТЕГИЮ В ЗАВИСИМОСТИ ОТ РОЛИ
+            if (CurrentUser.Role == "Руководитель")
+                ViewStrategy = new AllTasksStrategy();
+            else
+                ViewStrategy = new MyTasksStrategy();
 
             LoadBoards();
         }
@@ -202,17 +211,15 @@ namespace KanbanBoardCourse
         {
             if (_selectedBoardId == null)
             {
-                MessageBox.Show("Сначала выберите доску (кликните по ней левой кнопкой мыши).",
-                                "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Сначала выберите доску.");
                 return;
             }
 
-            // Открываем окно доски, передавая туда ID выбранной доски
-            BoardWindow boardWindow = new BoardWindow(_selectedBoardId.Value);
+            // Передаем ID доски, текущего пользователя и стратегию
+            BoardWindow boardWindow = new BoardWindow(_selectedBoardId.Value, CurrentUser, ViewStrategy);
             boardWindow.Owner = this;
             boardWindow.ShowDialog();
 
-            // После закрытия окна доски обновляем список на случай изменений
             LoadBoards();
         }
     }
