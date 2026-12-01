@@ -1,9 +1,11 @@
 ﻿using KanbanBoardCourse.Data;
 using KanbanBoardCourse.Models;
-using Task = KanbanBoardCourse.Models.Task;
+using KanbanBoardCourse.Services;
 using System;
 using System.Linq;
 using System.Windows;
+using KanbanBoardCourse.Services;
+using Task = KanbanBoardCourse.Models.Task;
 
 namespace KanbanBoardCourse
 {
@@ -12,6 +14,7 @@ namespace KanbanBoardCourse
         private AppDbContext _db;
         private int _boardId;
         private int? _editTaskId; // null = создание, число = редактирование
+        private TaskService _taskService;
 
         // Конструктор для СОЗДАНИЯ
         public AddTaskWindow(int boardId)
@@ -20,6 +23,7 @@ namespace KanbanBoardCourse
             _db = new AppDbContext();
             _boardId = boardId;
             _editTaskId = null;
+            _taskService = new TaskService(_db);
 
             LoadColumns();
             LoadAssignees();
@@ -32,9 +36,11 @@ namespace KanbanBoardCourse
             _db = new AppDbContext();
             _boardId = boardId;
             _editTaskId = taskId;
+            _taskService = new TaskService(_db);
 
             LoadColumns();
             LoadAssignees();
+
 
             // Меняем заголовок и кнопку
             TxtWindowTitle.Text = "Редактирование задачи";
@@ -103,12 +109,6 @@ namespace KanbanBoardCourse
                 return;
             }
 
-            if (CmbColumn.SelectedItem == null)
-            {
-                TxtError.Text = "Выберите колонку!";
-                return;
-            }
-
             var selectedColumn = (Column)CmbColumn.SelectedItem;
             var priorityItem = (System.Windows.Controls.ComboBoxItem)CmbPriority.SelectedItem;
             string priority = priorityItem.Content.ToString();
@@ -119,53 +119,20 @@ namespace KanbanBoardCourse
 
             if (_editTaskId == null)
             {
-                // === РЕЖИМ СОЗДАНИЯ ===
+                // === СОЗДАНИЕ ЧЕРЕЗ ФАСАД ===
                 var admin = _db.Users.FirstOrDefault(u => u.Role == "Руководитель");
-                if (admin == null) { TxtError.Text = "Нет руководителя!"; return; }
-
-                int maxPosition = 0;
-                var existingTasks = _db.Tasks.Where(t => t.ColumnId == selectedColumn.Id).ToList();
-                if (existingTasks.Any()) maxPosition = existingTasks.Max(t => t.Position) + 1;
-
-                var newTask = new Task
-                {
-                    Title = title,
-                    Description = description,
-                    Priority = priority,
-                    Deadline = DpDeadline.SelectedDate ?? DateTime.Now.AddDays(7),
-                    CreatedAt = DateTime.Now,
-                    Position = maxPosition,
-                    ColumnId = selectedColumn.Id,
-                    CreatorId = admin.Id,
-                    AssigneeId = assigneeId
-                };
-
-                _db.Tasks.Add(newTask);
+                _taskService.CreateTask(title, description, priority,
+                    DpDeadline.SelectedDate ?? DateTime.Now.AddDays(7),
+                    selectedColumn.Id, admin.Id, assigneeId);
             }
             else
             {
-                // === РЕЖИМ РЕДАКТИРОВАНИЯ ===
-                var task = _db.Tasks.FirstOrDefault(t => t.Id == _editTaskId);
-                if (task == null) { TxtError.Text = "Задача не найдена!"; return; }
-
-                task.Title = title;
-                task.Description = description;
-                task.Priority = priority;
-                task.Deadline = DpDeadline.SelectedDate ?? task.Deadline;
-                task.ColumnId = selectedColumn.Id;
-                task.AssigneeId = assigneeId;
-
-                // Если колонка изменилась, пересчитываем позицию
-                if (task.ColumnId != selectedColumn.Id)
-                {
-                    int maxPos = 0;
-                    var colTasks = _db.Tasks.Where(t => t.ColumnId == selectedColumn.Id && t.Id != task.Id).ToList();
-                    if (colTasks.Any()) maxPos = colTasks.Max(t => t.Position) + 1;
-                    task.Position = maxPos;
-                }
+                // === РЕДАКТИРОВАНИЕ ЧЕРЕЗ ФАСАД ===
+                _taskService.UpdateTask(_editTaskId.Value, title, description, priority,
+                    DpDeadline.SelectedDate ?? DateTime.Now,
+                    selectedColumn.Id, assigneeId);
             }
 
-            _db.SaveChanges();
             MessageBox.Show(_editTaskId == null ? "Задача создана!" : "Задача обновлена!");
             this.DialogResult = true;
         }

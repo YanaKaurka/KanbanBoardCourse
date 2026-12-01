@@ -1,14 +1,15 @@
 ﻿using KanbanBoardCourse.Data;
 using KanbanBoardCourse.Models;
-using Task = KanbanBoardCourse.Models.Task;
+using KanbanBoardCourse.Services;
+using KanbanBoardCourse.Strategies;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using KanbanBoardCourse.Strategies;
 using System.Windows.Media;
+using Task = KanbanBoardCourse.Models.Task;
 
 namespace KanbanBoardCourse
 {
@@ -18,7 +19,6 @@ namespace KanbanBoardCourse
         private int _boardId;
         private int? _selectedTaskId = null;
 
-        // НОВОЕ:
         private User _currentUser;
         private ITaskViewStrategy _viewStrategy;
 
@@ -33,6 +33,14 @@ namespace KanbanBoardCourse
             _boardId = boardId;
             _currentUser = currentUser;
             _viewStrategy = viewStrategy;
+
+            // СКРЫВАЕМ КНОПКИ ДЛЯ СОТРУДНИКА
+            if (_currentUser.Role != "Руководитель")
+            {
+                BtnAddTask.Visibility = Visibility.Collapsed;
+                BtnEditTask.Visibility = Visibility.Collapsed;
+                BtnDeleteTask.Visibility = Visibility.Collapsed;
+            }
 
             LoadBoardData();
         }
@@ -313,7 +321,6 @@ namespace KanbanBoardCourse
             Border col = sender as Border;
             if (col == null) return;
 
-            // Снимаем подсветку
             col.BorderBrush = new SolidColorBrush(Color.FromRgb(200, 200, 200));
             col.BorderThickness = new Thickness(1);
 
@@ -322,20 +329,12 @@ namespace KanbanBoardCourse
                 var task = (Task)e.Data.GetData(typeof(Task));
                 int newColumnId = (int)col.Tag;
 
-                // Если задача уже в этой колонке — ничего не делаем
                 if (task.ColumnId == newColumnId) return;
 
-                // Находим максимальную позицию в новой колонке
-                int maxPos = 0;
-                var tasksInNewCol = _db.Tasks.Where(t => t.ColumnId == newColumnId).ToList();
-                if (tasksInNewCol.Any()) maxPos = tasksInNewCol.Max(t => t.Position) + 1;
+                // ВЫЗОВ ФАСАДА
+                var taskService = new TaskService(_db);
+                taskService.MoveTask(task.Id, newColumnId);
 
-                // Обновляем задачу в БД
-                task.ColumnId = newColumnId;
-                task.Position = maxPos;
-                _db.SaveChanges();
-
-                // Перерисовываем доску
                 LoadBoardData();
             }
         }
@@ -373,21 +372,17 @@ namespace KanbanBoardCourse
         {
             if (_selectedTaskId == null)
             {
-                MessageBox.Show("Выберите задачу для удаления (кликните по ней).");
+                MessageBox.Show("Выберите задачу для удаления.");
                 return;
             }
 
-            var result = MessageBox.Show("Вы уверены, что хотите удалить эту задачу?",
-                                         "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var result = MessageBox.Show("Удалить задачу?", "Подтверждение",
+                                         MessageBoxButton.YesNo, MessageBoxImage.Warning);
 
             if (result == MessageBoxResult.Yes)
             {
-                var task = _db.Tasks.FirstOrDefault(t => t.Id == _selectedTaskId);
-                if (task != null)
-                {
-                    _db.Tasks.Remove(task);
-                    _db.SaveChanges();
-                }
+                var taskService = new TaskService(_db);
+                taskService.DeleteTask(_selectedTaskId.Value);
 
                 _selectedTaskId = null;
                 LoadBoardData();
