@@ -118,11 +118,17 @@ namespace KanbanBoardCourse
             StackPanel tasksStack = new StackPanel();
 
             var allTasksInColumn = _db.Tasks.Where(t => t.ColumnId == column.Id)
-                                            .OrderBy(t => t.Position)
-                                            .ToList();
+                                 .OrderBy(t => t.Position)
+                                 .ToList();
 
-            // ПРИМЕНЯЕМ СТРАТЕГИЮ!
-            var tasks = _viewStrategy.GetVisibleTasks(allTasksInColumn, _currentUser.Id);
+            // Применяем стратегию фильтрации
+            var filteredTasks = _viewStrategy.GetVisibleTasks(allTasksInColumn, _currentUser.Id);
+
+            // СОРТИРОВКА: сначала просроченные, потом остальные (внутри группы — по позиции)
+            var tasks = filteredTasks
+                .OrderByDescending(t => t.Deadline != default && t.Deadline < DateTime.Now) // true (просрочено) идет первым
+                .ThenBy(t => t.Position)
+                .ToList();
 
             if (tasks.Count == 0)
             {
@@ -152,14 +158,17 @@ namespace KanbanBoardCourse
 
         private Border CreateTaskCard(Task task)
         {
+            // СТАЛО: Сравниваем только даты, игнорируя время
+            bool isOverdue = task.Deadline != default && task.Deadline.Date < DateTime.Today;
+
             Border card = new Border
             {
-                Background = Brushes.White,
+                Background = isOverdue ? new SolidColorBrush(Color.FromRgb(255, 235, 235)) : Brushes.White, // Если просрочено — светло-красный фон
                 Margin = new Thickness(0, 5, 0, 5),
                 Padding = new Thickness(10),
                 CornerRadius = new CornerRadius(3),
-                BorderBrush = Brushes.LightGray,
-                BorderThickness = new Thickness(1),
+                BorderBrush = isOverdue ? Brushes.Red : Brushes.LightGray, // Если просрочено — красная рамка
+                BorderThickness = isOverdue ? new Thickness(2) : new Thickness(1),
                 Cursor = Cursors.Hand,
                 Tag = task.Id
             };
@@ -184,9 +193,13 @@ namespace KanbanBoardCourse
             {
                 TextBlock deadline = new TextBlock
                 {
-                    Text = "До: " + task.Deadline.ToString("dd.MM.yyyy HH:mm"),
+                    Text = isOverdue
+                    ? $"⚠️ Просрочено: {task.Deadline:dd.MM.yyyy}"
+                    : $"До: {task.Deadline:dd.MM.yyyy}",
+
                     FontSize = 12,
-                    Foreground = Brushes.Gray,
+                    Foreground = isOverdue ? Brushes.Red : Brushes.Gray,
+                    FontWeight = isOverdue ? FontWeights.Bold : FontWeights.Normal,
                     Margin = new Thickness(0, 5, 0, 0)
                 };
                 stack.Children.Add(deadline);

@@ -20,6 +20,7 @@ namespace KanbanBoardCourse
         public AddTaskWindow(int boardId)
         {
             InitializeComponent();
+            DpDeadline.DisplayDateStart = DateTime.Today;
             _db = new AppDbContext();
             _boardId = boardId;
             _editTaskId = null;
@@ -33,6 +34,7 @@ namespace KanbanBoardCourse
         public AddTaskWindow(int boardId, int taskId)
         {
             InitializeComponent();
+            DpDeadline.DisplayDateStart = DateTime.Today;
             _db = new AppDbContext();
             _boardId = boardId;
             _editTaskId = taskId;
@@ -116,6 +118,12 @@ namespace KanbanBoardCourse
             int? assigneeId = null;
             if (CmbAssignee.SelectedItem is User selectedUser)
                 assigneeId = selectedUser.Id;
+            // Проверка: дедлайн не может быть в прошлом
+            if (DpDeadline.SelectedDate.HasValue && DpDeadline.SelectedDate.Value.Date < DateTime.Today)
+            {
+                TxtError.Text = "Дедлайн не может быть в прошлом! Выберите сегодняшнюю или будущую дату.";
+                return;
+            }
 
             if (_editTaskId == null)
             {
