@@ -13,7 +13,7 @@ namespace KanbanBoardCourse
     {
         private AppDbContext _db;
         private int _boardId;
-        private int? _editTaskId; // null = создание, число = редактирование
+        private int? _editTaskId; 
         private TaskService _taskService;
 
         // Конструктор для СОЗДАНИЯ

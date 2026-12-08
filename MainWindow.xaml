@@ -11,22 +11,31 @@ Title="Канбан-доска" Height="600" Width="900"
 
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- 0: Меню -->
             <RowDefinition Height="60"/>
-            <!-- Верхняя панель -->
+            <!-- 1: Панель с кнопками -->
             <RowDefinition Height="*"/>
-            <!-- Рабочая область -->
+            <!-- 2: Рабочая область -->
         </Grid.RowDefinitions>
 
-        <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
-        <Border Grid.Row="0" Background="#F5F5F5" BorderBrush="Gray" BorderThickness="0,0,0,1">
+        <!-- ===== МЕНЮ ===== -->
+        <Menu Grid.Row="0" Background="#FFFFFF" BorderBrush="Gray" BorderThickness="0,0,0,1">
+            <MenuItem Header="Файл">
+                <MenuItem Header="Выход" Click="MenuExit_Click"/>
+            </MenuItem>
+            <MenuItem Header="Справка">
+                <MenuItem Header="О программе..." Click="MenuAbout_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- ===== ВЕРХНЯЯ ПАНЕЛЬ С КНОПКАМИ ===== -->
+        <Border Grid.Row="1" Background="#F5F5F5" BorderBrush="Gray" BorderThickness="0,0,0,1">
             <Grid Margin="10,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <!-- Заголовок -->
                     <ColumnDefinition Width="*"/>
-                    <!-- Пустое место -->
                     <ColumnDefinition Width="Auto"/>
-                    <!-- Кнопки -->
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Column="0" Text="Доски" FontSize="20" FontWeight="Bold" 
@@ -34,12 +43,12 @@ Title="Канбан-доска" Height="600" Width="900"
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="BtnOpenBoard" Content="Открыть" Width="100" Height="35" 
-            Margin="0,0,10,0" Background="#64B5F6" Foreground="Black" 
-            FontWeight="SemiBold" Click="BtnOpenBoard_Click"/>
+                            Margin="0,0,10,0" Background="#64B5F6" Foreground="Black" 
+                            FontWeight="SemiBold" Click="BtnOpenBoard_Click"/>
+
                     <Button x:Name="BtnAddBoard" Content="Добавить" Width="100" Height="35" 
                             Margin="0,0,10,0" Background="#81C784" Foreground="Black" 
                             FontWeight="SemiBold" Click="BtnAddBoard_Click"/>
-                    
 
                     <Button x:Name="BtnDeleteBoard" Content="Удалить" Width="100" Height="35" 
                             Background="#E57373" Foreground="Black" 
@@ -48,13 +57,10 @@ Title="Канбан-доска" Height="600" Width="900"
             </Grid>
         </Border>
 
-        <!-- РАБОЧАЯ ОБЛАСТЬ (СПИСОК ДОСОК) -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="20">
-            <!-- WrapPanel позволяет карточкам переноситься на новую строку, если не влезают -->
+        <!-- ===== РАБОЧАЯ ОБЛАСТЬ (СПИСОК ДОСОК) ===== -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="20">
             <WrapPanel x:Name="BoardsPanel" Orientation="Horizontal">
-
-                
-
+                <!-- Сюда код будет динамически добавлять карточки досок -->
             </WrapPanel>
         </ScrollViewer>
     </Grid>
