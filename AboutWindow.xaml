@@ -27,7 +27,7 @@ Title="О программе" Height="500" Width="500"
                     <TextBlock Text="Кауркина Яна Владимировна" Margin="0,0,0,15"/>
 
                     <TextBlock Text="Группа: 3ПК2" FontWeight="SemiBold" Margin="0,0,0,5"/>
-                    <TextBlock Text="09.07." Margin="0,0,0,15"/>
+                    <TextBlock Text="Специальность: 09.02.07" Margin="0,0,0,15"/>
 
                     <TextBlock Text="Руководитель:" FontWeight="SemiBold" Margin="0,0,0,5"/>
                     <TextBlock Text="Егурнова Елена Николаевна" Margin="0,0,0,15"/>

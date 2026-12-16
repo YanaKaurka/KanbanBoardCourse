@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace KanbanBoardCourse.Services
 {
     /// <summary>
-    /// Фасад для работы с досками. Скрывает сложную логику создания доски и колонок.
+    /// Фасад для работы с досками. Скрывает сложную логику создания доски и колонок
     /// </summary>
     public class BoardService
     {
@@ -21,7 +21,7 @@ namespace KanbanBoardCourse.Services
         }
 
         /// <summary>
-        /// Создает новую доску и автоматически добавляет к ней 3 стандартные колонки.
+        /// Создает новую доску и автоматически добавляет к ней 3 стандартные колонки
         /// </summary>
         /// <param name="title">Название доски.</param>
         /// <param name="description">Описание доски.</param>
@@ -31,7 +31,7 @@ namespace KanbanBoardCourse.Services
             var admin = _db.Users.FirstOrDefault(u => u.Role == "Руководитель");
             if (admin == null) throw new Exception("В системе нет пользователя с ролью 'Руководитель'!");
 
-            // 1. Создаем доску
+            // Создаем доску
             var board = new Board
             {
                 Title = title,
@@ -40,9 +40,9 @@ namespace KanbanBoardCourse.Services
                 CreatedAt = DateTime.Now
             };
             _db.Boards.Add(board);
-            _db.SaveChanges(); // Сохраняем, чтобы получить Id
+            _db.SaveChanges();
 
-            // 2. Создаем 3 колонки для неё
+            // Создаем колонки для неё
             var columns = new[]
             {
                 new Column { Title = "Надо начать", Position = 0, BoardId = board.Id },

@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace KanbanBoardCourse.Models
 {
+    /// <summary>
+    /// Представляет рабочее пространство
+    /// </summary>
     public class Board
     {
         public int Id { get; set; }

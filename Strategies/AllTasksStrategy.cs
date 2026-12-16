@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace KanbanBoardCourse.Strategies
 {
     /// <summary>
-    /// Стратегия для Руководителя: показывает все задачи на доске.
+    /// Стратегия для Руководителя: показывает все задачи на доске
     /// </summary>
     public class AllTasksStrategy : ITaskViewStrategy
     {
@@ -13,7 +13,7 @@ namespace KanbanBoardCourse.Strategies
 
         public List<Task> GetVisibleTasks(List<Task> allTasks, int currentUserId)
         {
-            return allTasks; // Руководитель видит всё
+            return allTasks;
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Linq; // Обязательно для .Any() и .FirstOrDefault()
+﻿using System.Linq; 
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,16 +15,18 @@ using KanbanBoardCourse.Strategies;
 
 namespace KanbanBoardCourse
 {
+    /// <summary>
+    /// Главное окно прложения, отображает список досок и позволяет управлять ими
+    /// </summary>
     public partial class MainWindow : Window
     {
         private AppDbContext _db;
         private int? _selectedBoardId = null;
-
-        // НОВОЕ: Текущий пользователь и стратегия
+        // Принимаем текущего пользователя 
         public User CurrentUser { get; private set; }
+        //Стратегия фильтрации задач в зависимости от роли
         public ITaskViewStrategy ViewStrategy { get; private set; }
-
-        // Конструктор теперь принимает пользователя
+        // Инициализация главного окна, также установка пользователя и стратегии
         public MainWindow(User user)
         {
             InitializeComponent();
@@ -34,19 +36,19 @@ namespace KanbanBoardCourse
             _db.Database.EnsureCreated();
             InitializeData();
 
-            // ВЫБИРАЕМ СТРАТЕГИЮ В ЗАВИСИМОСТИ ОТ РОЛИ
             if (CurrentUser.Role == "Руководитель")
                 ViewStrategy = new AllTasksStrategy();
             else
                 ViewStrategy = new MyTasksStrategy();
 
             LoadBoards();
-        }
 
-        // НОВЫЙ МЕТОД: Заполнение базы при первом запуске
+        }
+        /// <summary>
+        /// Заполнение базы данных минимальными данными(если база пуста)
+        /// </summary>
         private void InitializeData()
         {
-            // Проверяем, есть ли уже пользователи
             if (!_db.Users.Any())
             {
                 var admin = new User
@@ -69,7 +71,6 @@ namespace KanbanBoardCourse
                 _db.SaveChanges();
             }
 
-            // Проверяем, есть ли доски (если нет — создаем стартовую)
             if (!_db.Boards.Any())
             {
                 var admin = _db.Users.FirstOrDefault(u => u.Role == "Руководитель");
@@ -84,7 +85,6 @@ namespace KanbanBoardCourse
                     _db.Boards.Add(board);
                     _db.SaveChanges();
 
-                    // Создаем 3 колонки для этой доски
                     var col1 = new Column { Title = "Надо начать", Position = 0, BoardId = board.Id };
                     var col2 = new Column { Title = "В работе", Position = 1, BoardId = board.Id };
                     var col3 = new Column { Title = "Готово", Position = 2, BoardId = board.Id };
@@ -95,7 +95,9 @@ namespace KanbanBoardCourse
             }
         }
 
-        // загрузка досок
+        /// <summary>
+        /// Загрузка спсиска досок из базы данных и отображение его в виде карточек
+        /// </summary>
         private void LoadBoards()
         {
             BoardsPanel.Children.Clear();
@@ -105,7 +107,6 @@ namespace KanbanBoardCourse
 
             foreach (var board in boards)
             {
-                // Создаем контейнер
                 Border card = new Border
                 {
                     Width = 200,
@@ -118,7 +119,6 @@ namespace KanbanBoardCourse
                     BorderThickness = new Thickness(3)
                 };
 
-                // Сохраняем ID доски в свойство 
                 card.Tag = board.Id;
 
                 card.MouseLeftButtonDown += Card_MouseLeftButtonDown;
@@ -150,13 +150,16 @@ namespace KanbanBoardCourse
             }
         }
 
-        // обработка клика по картточке и получение ID
+        /// <summary>
+        /// Обработка клика по карточке и её выделение для дальнейшей работы
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void Card_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             Border clickedCard = sender as Border;
             if (clickedCard != null)
             {
-                // Снимаем выделение со всех карточек
                 foreach (var child in BoardsPanel.Children)
                 {
                     if (child is Border b)
@@ -165,15 +168,18 @@ namespace KanbanBoardCourse
                     }
                 }
 
-                // Выделяем текущую карточку (синяя рамка)
                 clickedCard.BorderBrush = Brushes.DodgerBlue;
 
-                // Запоминаем ID выбранной доски
                 _selectedBoardId = (int)clickedCard.Tag;
             }
         }
 
-        // кнопка добавления 
+
+        /// <summary>
+        /// Открытие окна добавления новой доски и обновляет список после создания
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void BtnAddBoard_Click(object sender, RoutedEventArgs e)
         {
             AddBoardWindow addWindow = new AddBoardWindow();
@@ -185,6 +191,13 @@ namespace KanbanBoardCourse
             }
         }
 
+
+
+        /// <summary>
+        /// Удаляет выбранную доску после подтверждения пользователя
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void BtnDeleteBoard_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedBoardId == null)
@@ -207,6 +220,12 @@ namespace KanbanBoardCourse
             }
         }
 
+
+        /// <summary>
+        /// Открытие окна выбранной доски для просмотра задач
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void BtnOpenBoard_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedBoardId == null)
@@ -215,18 +234,29 @@ namespace KanbanBoardCourse
                 return;
             }
 
-            // Передаем ID доски, текущего пользователя и стратегию
             BoardWindow boardWindow = new BoardWindow(_selectedBoardId.Value, CurrentUser, ViewStrategy);
             boardWindow.Owner = this;
             boardWindow.ShowDialog();
 
             LoadBoards();
         }
+
+        /// <summary>
+        /// Закрытие приложения
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void MenuExit_Click(object sender, RoutedEventArgs e)
         {
             Application.Current.Shutdown();
         }
 
+
+        /// <summary>
+        /// Открытие окна "О программе"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void MenuAbout_Click(object sender, RoutedEventArgs e)
         {
             AboutWindow aboutWindow = new AboutWindow();

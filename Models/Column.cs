@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace KanbanBoardCourse.Models
 {
+    /// <summary>
+    /// Представляет колонку на Канбан-доске 
+    /// </summary>
     public class Column
     {
         public int Id { get; set; }

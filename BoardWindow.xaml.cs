@@ -13,6 +13,9 @@ using Task = KanbanBoardCourse.Models.Task;
 
 namespace KanbanBoardCourse
 {
+    /// <summary>
+    /// Окно канбан-доски, которое позволяет перемещать задачи 
+    /// </summary>
     public partial class BoardWindow : Window
     {
         private AppDbContext _db;
@@ -25,7 +28,12 @@ namespace KanbanBoardCourse
         private Point _startPoint;
         private Task _draggedTask;
 
-        // Конструктор теперь принимает стратегию
+        /// <summary>
+        /// Инициализация окна доски и применение стратегии отображения задач
+        /// </summary>
+        /// <param name="boardId"></param>
+        /// <param name="currentUser"></param>
+        /// <param name="viewStrategy"></param>
         public BoardWindow(int boardId, User currentUser, ITaskViewStrategy viewStrategy)
         {
             InitializeComponent();
@@ -34,7 +42,6 @@ namespace KanbanBoardCourse
             _currentUser = currentUser;
             _viewStrategy = viewStrategy;
 
-            // СКРЫВАЕМ КНОПКИ ДЛЯ СОТРУДНИКА
             if (_currentUser.Role != "Руководитель")
             {
                 BtnAddTask.Visibility = Visibility.Collapsed;
@@ -44,7 +51,9 @@ namespace KanbanBoardCourse
 
             LoadBoardData();
         }
-
+        /// <summary>
+        /// Загружаем данные доски и переделываем интерфейс
+        /// </summary>
         private void LoadBoardData()
         {
             var board = _db.Boards.FirstOrDefault(b => b.Id == _boardId);
@@ -62,6 +71,12 @@ namespace KanbanBoardCourse
             }
         }
 
+
+        /// <summary>
+        /// Создание визуального элемента для колонки со всеми её задачами
+        /// </summary>
+        /// <param name="column"></param>
+        /// <returns></returns>
         private Border CreateColumnUI(Column column)
         {
             Border columnBorder = new Border
@@ -71,7 +86,7 @@ namespace KanbanBoardCourse
                 CornerRadius = new CornerRadius(8),
                 BorderBrush = new SolidColorBrush(Color.FromRgb(200, 200, 200)),
                 BorderThickness = new Thickness(1),
-                AllowDrop = true // <-- РАЗРЕШАЕМ БРОСАТЬ В КОЛОНКУ
+                AllowDrop = true 
             };
 
             // Сохраняем ID колонки и подписываемся на события Drop
@@ -124,7 +139,7 @@ namespace KanbanBoardCourse
             // Применяем стратегию фильтрации
             var filteredTasks = _viewStrategy.GetVisibleTasks(allTasksInColumn, _currentUser.Id);
 
-            // СОРТИРОВКА: сначала просроченные, потом остальные (внутри группы — по позиции)
+            // Сортировка: сначала просроченные, потом остальные (внутри группы — по позиции)
             var tasks = filteredTasks
                 .OrderByDescending(t => t.Deadline != default && t.Deadline < DateTime.Now) // true (просрочено) идет первым
                 .ThenBy(t => t.Position)
@@ -156,9 +171,15 @@ namespace KanbanBoardCourse
             return columnBorder;
         }
 
+
+        /// <summary>
+        ///Создание визуальной карточки для задачи
+        ///Подсветка просроченных задач красным цветом
+        /// </summary>
+        /// <param name="task"></param>
+        /// <returns></returns>
         private Border CreateTaskCard(Task task)
         {
-            // СТАЛО: Сравниваем только даты, игнорируя время
             bool isOverdue = task.Deadline != default && task.Deadline.Date < DateTime.Today;
 
             Border card = new Border
@@ -175,12 +196,13 @@ namespace KanbanBoardCourse
 
             card.MouseLeftButtonDown += TaskCard_MouseLeftButtonDown;
 
-            // --- ПОДПИСКА НА DRAG-AND-DROP ---
+            // Подписка на события Drag-and-Drop
             card.PreviewMouseLeftButtonDown += TaskCard_PreviewMouseLeftButtonDown;
             card.MouseMove += TaskCard_MouseMove;
 
             StackPanel stack = new StackPanel();
 
+            //Название задачи
             TextBlock title = new TextBlock
             {
                 Text = task.Title,
@@ -205,6 +227,7 @@ namespace KanbanBoardCourse
                 stack.Children.Add(deadline);
             }
 
+            //Описание задачи
             if (!string.IsNullOrWhiteSpace(task.Description))
             {
                 TextBlock desc = new TextBlock
@@ -218,6 +241,8 @@ namespace KanbanBoardCourse
                 stack.Children.Add(desc);
             }
 
+
+            //Ответственный
             if (task.AssigneeId != null)
             {
                 var assignee = _db.Users.FirstOrDefault(u => u.Id == task.AssigneeId);
@@ -238,7 +263,12 @@ namespace KanbanBoardCourse
             return card;
         }
 
-        // --- ЛОГИКА ВЫДЕЛЕНИЯ ---
+        
+        /// <summary>
+        /// Обработка клика по карточке задачи
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void TaskCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             Border clickedCard = sender as Border;
@@ -252,6 +282,9 @@ namespace KanbanBoardCourse
             }
         }
 
+        /// <summary>
+        /// Сброс выделения у всех карточек на доске
+        /// </summary>
         private void ResetAllTaskBorders()
         {
             foreach (var colChild in ColumnsContainer.Children)
@@ -276,9 +309,13 @@ namespace KanbanBoardCourse
             }
         }
 
-        // --- ЛОГИКА DRAG-AND-DROP ---
+        // ЛОГИКА DRAG-AND-DROP 
 
-        // 1. Запоминаем точку нажатия и задачу
+        /// <summary>
+        /// Запоминаем точку нажатия и задачу, которую тащим
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void TaskCard_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             _startPoint = e.GetPosition(null);
@@ -290,7 +327,11 @@ namespace KanbanBoardCourse
             }
         }
 
-        // 2. Начинаем перетаскивание при движении мыши
+        /// <summary>
+        /// Начинаем перетаскивание при движении мыши
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void TaskCard_MouseMove(object sender, MouseEventArgs e)
         {
             if (e.LeftButton == MouseButtonState.Pressed && _draggedTask != null)
@@ -306,7 +347,11 @@ namespace KanbanBoardCourse
             }
         }
 
-        // 3. Подсветка колонки при наведении
+        /// <summary>
+        /// Подсветка колонки при наведении, когда тащат задачу
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ColumnBorder_DragEnter(object sender, DragEventArgs e)
         {
             Border col = sender as Border;
@@ -317,7 +362,11 @@ namespace KanbanBoardCourse
             }
         }
 
-        // 4. Убираем подсветку, если увели мышь
+        /// <summary>
+        /// Убираем подсветку, если увели мышь
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ColumnBorder_DragLeave(object sender, DragEventArgs e)
         {
             Border col = sender as Border;
@@ -328,7 +377,11 @@ namespace KanbanBoardCourse
             }
         }
 
-        // 5. Обработка броска задачи в колонку
+        /// <summary>
+        /// Обработка броска задачи в колонку. Изменяет положение в бд (название колонки)
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ColumnBorder_Drop(object sender, DragEventArgs e)
         {
             Border col = sender as Border;
@@ -344,7 +397,7 @@ namespace KanbanBoardCourse
 
                 if (task.ColumnId == newColumnId) return;
 
-                // ВЫЗОВ ФАСАДА
+                // Вызов фасада для перемещения
                 var taskService = new TaskService(_db);
                 taskService.MoveTask(task.Id, newColumnId);
 
@@ -352,7 +405,14 @@ namespace KanbanBoardCourse
             }
         }
 
-        // --- ОБРАБОТЧИКИ КНОПОК ---
+        //ОБРАБОТЧИКИ КНОПОК
+
+
+        /// <summary>
+        /// Открывает окно добавления новой задачи и обновление доски
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void BtnAddTask_Click(object sender, RoutedEventArgs e)
         {
             AddTaskWindow addTaskWindow = new AddTaskWindow(_boardId);
@@ -364,6 +424,12 @@ namespace KanbanBoardCourse
             }
         }
 
+
+        /// <summary>
+        /// Открывает окно редактирования задачи
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void BtnEditTask_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedTaskId == null)
@@ -381,6 +447,12 @@ namespace KanbanBoardCourse
             }
         }
 
+
+        /// <summary>
+        /// Удаление задачи после подтверждения
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void BtnDeleteTask_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedTaskId == null)

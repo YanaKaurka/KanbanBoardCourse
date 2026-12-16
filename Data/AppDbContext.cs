@@ -9,6 +9,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace KanbanBoardCourse.Data
 {
+    /// <summary>
+    /// Отвечает за подключение к MSSQL, 
+    /// настройку таблиц и связей между ними
+    /// </summary>
     public class AppDbContext : DbContext
     {
         public DbSet<User> Users {  get; set; }
@@ -18,19 +22,28 @@ namespace KanbanBoardCourse.Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
+            //строка подключения к серверу
 
             optionsBuilder.UseSqlServer(@"Server=KOMPUTER\SQLEXPRESS;Database=KanbanDBCourse;Trusted_Connection=True;TrustServerCertificate=True;");
             
         }
 
+        /// <summary>
+        /// Связи между сущностями 
+        /// </summary>
+        /// <param name="modelBuilder"></param>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // Связь: Создатель задачи 
+            // При удалении пользователя задачи не удаляются
             modelBuilder.Entity<Models.Task>()
                 .HasOne(t => t.Creator)
                 .WithMany(u => u.CreatedTasks)
                 .HasForeignKey(t => t.CreatorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Связь: Ответственный за задачу
+            // При удалении пользователя поле AssigneeId становится null
             modelBuilder.Entity<Models.Task>()
                 .HasOne(t => t.Assignee)
                 .WithMany(u => u.AssignedTasks)

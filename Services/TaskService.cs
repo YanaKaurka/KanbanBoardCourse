@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace KanbanBoardCourse.Services
 {
     /// <summary>
-    /// Фасад для работы с задачами. Скрывает логику создания, редактирования и вычисления позиций.
+    /// Фасад для работы с задачами. Скрывает логику создания, редактирования и вычисления позиций
     /// </summary>
     public class TaskService
     {
@@ -21,12 +21,19 @@ namespace KanbanBoardCourse.Services
         }
 
         /// <summary>
-        /// Создает новую задачу в указанной колонке.
+        /// Создает новую задачу в указанной колонке
         /// </summary>
+        /// <param name="title"></param>
+        /// <param name="description"></param>
+        /// <param name="priority"></param>
+        /// <param name="deadline"></param>
+        /// <param name="columnId"></param>
+        /// <param name="creatorId"></param>
+        /// <param name="assigneeId"></param>
         public void CreateTask(string title, string description, string priority, DateTime deadline,
                                int columnId, int creatorId, int? assigneeId)
         {
-            // Вычисляем позицию (в конец колонки)
+            // Вычисляем позицию 
             int maxPosition = 0;
             var existingTasks = _db.Tasks.Where(t => t.ColumnId == columnId).ToList();
             if (existingTasks.Any()) maxPosition = existingTasks.Max(t => t.Position) + 1;
@@ -48,9 +55,7 @@ namespace KanbanBoardCourse.Services
             _db.SaveChanges();
         }
 
-        /// <summary>
-        /// Обновляет существующую задачу.
-        /// </summary>
+        // Обновляем существующую задачу
         public void UpdateTask(int taskId, string title, string description, string priority, DateTime deadline,
                                int columnId, int? assigneeId)
         {
@@ -63,7 +68,7 @@ namespace KanbanBoardCourse.Services
             task.Deadline = deadline;
             task.AssigneeId = assigneeId;
 
-            // Если колонка изменилась — пересчитываем позицию
+            // Если колонка изменилась, то пересчитываем позицию
             if (task.ColumnId != columnId)
             {
                 int maxPos = 0;
@@ -78,8 +83,10 @@ namespace KanbanBoardCourse.Services
         }
 
         /// <summary>
-        /// Перемещает задачу в другую колонку (для Drag-and-Drop).
+        /// Перемещает задачу в другую колонку (для Drag-and-Drop)
         /// </summary>
+        /// <param name="taskId"></param>
+        /// <param name="newColumnId"></param>
         public void MoveTask(int taskId, int newColumnId)
         {
             var task = _db.Tasks.FirstOrDefault(t => t.Id == taskId);
@@ -94,9 +101,11 @@ namespace KanbanBoardCourse.Services
             _db.SaveChanges();
         }
 
+
         /// <summary>
-        /// Удаляет задачу.
+        /// Удаляет задачу
         /// </summary>
+        /// <param name="taskId"></param>
         public void DeleteTask(int taskId)
         {
             var task = _db.Tasks.FirstOrDefault(t => t.Id == taskId);

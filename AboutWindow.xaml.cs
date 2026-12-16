@@ -1,29 +1,26 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+﻿using System.Windows;
 
 namespace KanbanBoardCourse
 {
     /// <summary>
-    /// Логика взаимодействия для AboutWindow.xaml
+    /// Окно «О программе». Отображает информацию о курсовом проекте:
+    /// тему, исполнителя, руководителя и год.
     /// </summary>
     public partial class AboutWindow : Window
     {
+        /// <summary>
+        /// Инициализирует окно «О программе».
+        /// </summary>
         public AboutWindow()
         {
             InitializeComponent();
         }
 
+        /// <summary>
+        /// Закрывает окно «О программе» при нажатии кнопки «Закрыть».
+        /// </summary>
+        /// <param name="sender">Источник события (кнопка).</param>
+        /// <param name="e">Аргументы события.</param>
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
             this.Close();

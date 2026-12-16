@@ -4,22 +4,29 @@ using KanbanBoardCourse.Services;
 using System;
 using System.Linq;
 using System.Windows;
-using KanbanBoardCourse.Services;
 using Task = KanbanBoardCourse.Models.Task;
 
 namespace KanbanBoardCourse
 {
+    /// <summary>
+    /// Окно создания и редактирования задачи.
+    /// Позволяет указать название, описание, колонку, ответственного, дедлайн и приоритет.
+    /// </summary>
     public partial class AddTaskWindow : Window
     {
         private AppDbContext _db;
         private int _boardId;
-        private int? _editTaskId; 
+        private int? _editTaskId;
         private TaskService _taskService;
 
-        // Конструктор для СОЗДАНИЯ
+        /// <summary>
+        /// Конструктор для создания новой задачи.
+        /// </summary>
+        /// <param name="boardId">ID доски, на которую добавляется задача.</param>
         public AddTaskWindow(int boardId)
         {
             InitializeComponent();
+            // Запрещаем выбирать дату в прошлом
             DpDeadline.DisplayDateStart = DateTime.Today;
             _db = new AppDbContext();
             _boardId = boardId;
@@ -30,7 +37,11 @@ namespace KanbanBoardCourse
             LoadAssignees();
         }
 
-        // Конструктор для РЕДАКТИРОВАНИЯ
+        /// <summary>
+        /// Конструктор для редактирования существующей задачи.
+        /// </summary>
+        /// <param name="boardId">ID доски, к которой относится задача.</param>
+        /// <param name="taskId">ID редактируемой задачи.</param>
         public AddTaskWindow(int boardId, int taskId)
         {
             InitializeComponent();
@@ -43,8 +54,7 @@ namespace KanbanBoardCourse
             LoadColumns();
             LoadAssignees();
 
-
-            // Меняем заголовок и кнопку
+            // Меняем заголовок и текст кнопки для режима редактирования
             TxtWindowTitle.Text = "Редактирование задачи";
             BtnSave.Content = "Сохранить";
 
@@ -52,6 +62,9 @@ namespace KanbanBoardCourse
             LoadTaskData(taskId);
         }
 
+        /// <summary>
+        /// Загружает список колонок доски в выпадающий список.
+        /// </summary>
         private void LoadColumns()
         {
             var columns = _db.Columns.Where(c => c.BoardId == _boardId)
@@ -61,6 +74,9 @@ namespace KanbanBoardCourse
             CmbColumn.DisplayMemberPath = "Title";
         }
 
+        /// <summary>
+        /// Загружает список активных пользователей в выпадающий список ответственных.
+        /// </summary>
         private void LoadAssignees()
         {
             var users = _db.Users.Where(u => u.IsActive).ToList();
@@ -68,7 +84,10 @@ namespace KanbanBoardCourse
             CmbAssignee.DisplayMemberPath = "UserName";
         }
 
-        // Заполняем поля данными существующей задачи
+        /// <summary>
+        /// Заполняет поля формы данными существующей задачи (для режима редактирования).
+        /// </summary>
+        /// <param name="taskId">ID редактируемой задачи.</param>
         private void LoadTaskData(int taskId)
         {
             var task = _db.Tasks.FirstOrDefault(t => t.Id == taskId);
@@ -100,11 +119,18 @@ namespace KanbanBoardCourse
             }
         }
 
+        /// <summary>
+        /// Обрабатывает нажатие кнопки сохранения. Выполняет валидацию и вызывает
+        /// сервис для создания или обновления задачи.
+        /// </summary>
+        /// <param name="sender">Источник события (кнопка).</param>
+        /// <param name="e">Аргументы события.</param>
         private void BtnCreate_Click(object sender, RoutedEventArgs e)
         {
             string title = TxtTitle.Text.Trim();
             string description = TxtDescription.Text.Trim();
 
+            // Валидация: название не должно быть пустым
             if (string.IsNullOrWhiteSpace(title))
             {
                 TxtError.Text = "Введите название задачи!";
@@ -118,7 +144,8 @@ namespace KanbanBoardCourse
             int? assigneeId = null;
             if (CmbAssignee.SelectedItem is User selectedUser)
                 assigneeId = selectedUser.Id;
-            // Проверка: дедлайн не может быть в прошлом
+
+            // Валидация: дедлайн не может быть в прошлом
             if (DpDeadline.SelectedDate.HasValue && DpDeadline.SelectedDate.Value.Date < DateTime.Today)
             {
                 TxtError.Text = "Дедлайн не может быть в прошлом! Выберите сегодняшнюю или будущую дату.";
@@ -127,7 +154,7 @@ namespace KanbanBoardCourse
 
             if (_editTaskId == null)
             {
-                // === СОЗДАНИЕ ЧЕРЕЗ ФАСАД ===
+                // Создание через Фасад
                 var admin = _db.Users.FirstOrDefault(u => u.Role == "Руководитель");
                 _taskService.CreateTask(title, description, priority,
                     DpDeadline.SelectedDate ?? DateTime.Now.AddDays(7),
@@ -135,7 +162,7 @@ namespace KanbanBoardCourse
             }
             else
             {
-                // === РЕДАКТИРОВАНИЕ ЧЕРЕЗ ФАСАД ===
+                // Редактирование через Фасад
                 _taskService.UpdateTask(_editTaskId.Value, title, description, priority,
                     DpDeadline.SelectedDate ?? DateTime.Now,
                     selectedColumn.Id, assigneeId);
@@ -145,6 +172,9 @@ namespace KanbanBoardCourse
             this.DialogResult = true;
         }
 
+        /// <summary>
+        /// Закрывает окно без сохранения изменений.
+        /// </summary>
         private void BtnCancel_Click(object sender, RoutedEventArgs e)
         {
             this.DialogResult = false;

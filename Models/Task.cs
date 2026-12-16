@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace KanbanBoardCourse.Models
 {
+    /// <summary>
+    /// Представляет задачу на Канбан-доске
+    /// </summary>
     public class Task
     {
         public int Id { get; set; }
@@ -13,7 +16,6 @@ namespace KanbanBoardCourse.Models
         public string Description { get; set; } = string.Empty;
         public string Priority { get; set; } = "Средний";
 
-        // Сравниваем с системным временем
         public DateTime Deadline { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
