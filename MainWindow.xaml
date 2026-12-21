@@ -7,7 +7,8 @@
         mc:Ignorable="d"
 Title="Канбан-доска" Height="600" Width="900"
         WindowStartupLocation="CenterScreen"
-        Background="#E0E0E0">
+        Background="#E0E0E0"
+        Icon="icon.ico">
 
     <Grid>
         <Grid.RowDefinitions>

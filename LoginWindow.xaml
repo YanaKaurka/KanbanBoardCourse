@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Авторизация" Height="350" Width="400"
         WindowStartupLocation="CenterScreen"
-        ResizeMode="NoResize" Background="#F0F0F0">
+        ResizeMode="NoResize" Background="#F0F0F0"
+        Icon="icon.ico">
 
     <Grid Margin="20">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="300">

@@ -7,7 +7,8 @@
         mc:Ignorable="d"
 Title="О программе" Height="500" Width="500"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize" Background="#F0F0F0">
+        ResizeMode="NoResize" Background="#F0F0F0"
+        Icon="icon.ico">
 
     <Grid Margin="20">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">

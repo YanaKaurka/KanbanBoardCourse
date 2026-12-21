@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Доска" Height="600" Width="1000"
         WindowStartupLocation="CenterScreen"
-        Background="#F0F0F0">
+        Background="#F0F0F0"
+        Icon="icon.ico">
 
     <Grid>
         <Grid.RowDefinitions>

@@ -4,7 +4,8 @@
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         Title="Новая задача" Height="550" Width="400"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize" Background="#F0F0F0">
+        ResizeMode="NoResize" Background="#F0F0F0"
+        Icon="icon.ico">
 
     <Grid Margin="20">
         <Grid.RowDefinitions>
