@@ -17,6 +17,7 @@ namespace KanbanBoardCourse
         /// </summary>
         public LoginWindow()
         {
+
             InitializeComponent();
             _db = new AppDbContext();
         }

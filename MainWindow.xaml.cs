@@ -20,6 +20,7 @@ namespace KanbanBoardCourse
     /// </summary>
     public partial class MainWindow : Window
     {
+
         private AppDbContext _db;
         private int? _selectedBoardId = null;
         // Принимаем текущего пользователя 
